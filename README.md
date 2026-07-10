@@ -13,6 +13,7 @@ opencode-methodology/     # hub docs — start here
 opencode-command-kit/     # → ~/.config/opencode/{commands,agents}
 opencode-skill-runtime/   # → ~/.config/opencode/.scripts/venv-manager.sh
 opencode-wiki-skills/     # → ~/.opencode/skills/  (remote: opencode-obsidian-wiki)
+opencode-writing-skills/  # → ~/.opencode/skills/opencode-writing/
 ```
 
 | Local folder | GitHub remote | Role |
@@ -21,6 +22,7 @@ opencode-wiki-skills/     # → ~/.opencode/skills/  (remote: opencode-obsidian-
 | `opencode-command-kit/` | [openrafa/opencode-command-kit](https://github.com/openrafa/opencode-command-kit) | Commands, **adapted from** [opencode-power-pack](https://github.com/waybarrios/opencode-power-pack) |
 | `opencode-skill-runtime/` | [openrafa/opencode-skill-runtime](https://github.com/openrafa/opencode-skill-runtime) | Python isolation |
 | `opencode-wiki-skills/` | [openrafa/opencode-obsidian-wiki](https://github.com/openrafa/opencode-obsidian-wiki) | Wiki skills, **fork of** [AgriciDaniel/claude-obsidian](https://github.com/AgriciDaniel/claude-obsidian); **borrows ideas from** [Karpathy llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) + [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) |
+| `opencode-writing-skills/` | [openrafa/opencode-writing-skills](https://github.com/openrafa/opencode-writing-skills) | Writing skills, **vendored from** [blader/humanizer](https://github.com/blader/humanizer) + [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) |
 
 Orchestration dependency (install upstream, not vendored here): [code-yeongyu/oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent).
 
