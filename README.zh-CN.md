@@ -1,39 +1,51 @@
-# OpenCode Methodology Suite
+# RAFA — 多工具 Agent 方案
 
 [English](README.md) · [中文](README.zh-CN.md)
 
-**OpenCode Methodology Suite** 的本地工作区。对外主入口是 [opencode-methodology](https://github.com/openrafa/opencode-methodology)。
+本地工作区，存放 **RAFA agent 方案**的发布仓库：多工具方案（opencode profiles、pi、omp、oh-my-openagents）+ 一个共享 skill 目录。公开入口是 [opencode-methodology](https://github.com/openrafa/opencode-methodology)。
 
-> **从零安装：** 按[安装指南](https://github.com/openrafa/opencode-methodology/blob/main/docs/install-from-scratch.zh-CN.md)在干净机器上部署 `~/.config/opencode/` 与 `~/.opencode/`。
+> **快速开始：** 一条命令从 openrafa 仓库初始化整套方案：
 
-## 仓库
-
-```text
-opencode-methodology/     # 主文档，从这里开始
-opencode-command-kit/     # → ~/.config/opencode/{commands,agents}
-opencode-skill-runtime/   # → ~/.config/opencode/.scripts/venv-manager.sh
-opencode-wiki-skills/     # → ~/.opencode/skills/，远程名 opencode-obsidian-wiki
-opencode-writing-skills/  # → ~/.opencode/skills/opencode-writing/
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/openrafa/RAFA/main/get-started.sh)
 ```
 
-| 本地目录 | GitHub 远程 | 角色 |
-| --- | --- | --- |
-| `opencode-methodology/` | [openrafa/opencode-methodology](https://github.com/openrafa/opencode-methodology) | 入口 + 从零安装 |
-| `opencode-command-kit/` | [openrafa/opencode-command-kit](https://github.com/openrafa/opencode-command-kit) | 命令，**改编自** [opencode-power-pack](https://github.com/waybarrios/opencode-power-pack) |
-| `opencode-skill-runtime/` | [openrafa/opencode-skill-runtime](https://github.com/openrafa/opencode-skill-runtime) | Python 隔离 |
-| `opencode-wiki-skills/` | [openrafa/opencode-obsidian-wiki](https://github.com/openrafa/opencode-obsidian-wiki) | Wiki skills，**fork 自** [AgriciDaniel/claude-obsidian](https://github.com/AgriciDaniel/claude-obsidian)；**借用思路自** [Karpathy llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) + [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) |
-| `opencode-writing-skills/` | [openrafa/opencode-writing-skills](https://github.com/openrafa/opencode-writing-skills) | 写作 skills，**vendored from** [blader/humanizer](https://github.com/blader/humanizer) + [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) |
+想先看脚本再跑也行：[`get-started.sh`](get-started.sh)。参数：`--dry-run`、`--skip-omo`、`--target DIR`。
 
-编排依赖：[code-yeongyu/oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent)，装上游而非本地副本。
+## 方案结构
+
+```text
+~/.agents/skills/            # 共享 skill 目录 — opencode、pi、omp 都读它
+├── wiki*                    #   21 个 wiki skills（Obsidian vault 工作流）
+├── humanizer / humanizer-zh #   写作 skills
+~/.config/opencode/
+├── commands/  agents/       #   slash commands + persona（command kit）
+├── .scripts/venv-manager.sh #   按 skill 的 Python 隔离（skill runtime）
+└── opencode*.json           #   你的 profiles：clean / omo / super / vanilla
+```
+
+工具：**opencode**（主编码运行时，profile 驱动）、**pi**（轻量 agent）、**omp**（带 memory 的 harness，用于笔记/wiki/知识工作）、**oh-my-openagents**（编排 + 模型路由）。场景映射见 [tool-layering.md](https://github.com/openrafa/opencode-methodology/blob/main/docs/tool-layering.zh-CN.md)。
+
+## 工作区仓库
+
+| 本地目录 | GitHub Remote | 角色 | 安装位置 |
+| --- | --- | --- | --- |
+| `opencode-methodology/` | [openrafa/opencode-methodology](https://github.com/openrafa/opencode-methodology) | 主文档 + 从零安装 | 仅文档 |
+| `opencode-command-kit/` | [openrafa/opencode-command-kit](https://github.com/openrafa/opencode-command-kit) | Commands + `/get-started`，**改编自** [opencode-power-pack](https://github.com/waybarrios/opencode-power-pack) | `~/.config/opencode/` |
+| `opencode-skill-runtime/` | [openrafa/opencode-skill-runtime](https://github.com/openrafa/opencode-skill-runtime) | Python 隔离 | `~/.config/opencode/.scripts/` |
+| `opencode-wiki-skills/` | [openrafa/opencode-obsidian-wiki](https://github.com/openrafa/opencode-obsidian-wiki) | Wiki skills，**fork 自** [AgriciDaniel/claude-obsidian](https://github.com/AgriciDaniel/claude-obsidian)；借用 [Karpathy llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) + [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) 思路 | `~/.agents/skills/` |
+| `opencode-writing-skills/` | [openrafa/opencode-writing-skills](https://github.com/openrafa/opencode-writing-skills) | 写作 skills，**vendored from** [blader/humanizer](https://github.com/blader/humanizer) + [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) | `~/.agents/skills/` |
+
+编排依赖（装上游，不在本工作区 vendored）：[code-yeongyu/oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent)。
 
 ## 快速开始
 
-1. 打开 [opencode-methodology 中文 README](https://github.com/openrafa/opencode-methodology/blob/main/README.zh-CN.md)。
-2. 按从零安装指南操作（[English](https://github.com/openrafa/opencode-methodology/blob/main/docs/install-from-scratch.md)）。
-3. 真实凭证与 vault 路径只放在私有 OpenCode 配置里。
+1. 跑上面的一行命令（或走[从零安装](https://github.com/openrafa/opencode-methodology/blob/main/docs/install-from-scratch.zh-CN.md)）。
+2. 读[工具分层](https://github.com/openrafa/opencode-methodology/blob/main/docs/tool-layering.zh-CN.md)，把工具映射到场景。
+3. Live 凭证、provider 路由、vault 路径只留在你的私有配置里。
 
-各子目录均有中英 README：`README.md` ↔ `README.zh-CN.md`。
+每个子目录都有双语 README（`README.md` ↔ `README.zh-CN.md`）。
 
-## 许可
+## 许可与致谢
 
 MIT License — Copyright (c) 2026 [Cyame](https://github.com/Cyame)。见 [`LICENSE`](LICENSE)。
