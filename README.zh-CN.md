@@ -2,7 +2,7 @@
 
 [English](README.md) · [中文](README.zh-CN.md)
 
-本地工作区，存放 **RAFA agent 方案**的发布仓库：多工具方案（opencode profiles、pi、omp、oh-my-openagents）+ 一个共享 skill 目录。公开入口是 [opencode-methodology](https://github.com/openrafa/opencode-methodology)。
+本地工作区，存放 **RAFA agent 方案**的发布仓库：多工具方案（opencode 插件 profiles、pi、omp、oh-my-openagents）+ common skill 包 + 按需 wiki profile。公开入口是 [opencode-methodology](https://github.com/openrafa/opencode-methodology)。
 
 > **快速开始：** 一条命令从 openrafa 仓库初始化整套方案：
 
@@ -10,18 +10,20 @@
 bash <(curl -fsSL https://raw.githubusercontent.com/openrafa/RAFA/main/get-started.sh)
 ```
 
-想先看脚本再跑也行：[`get-started.sh`](get-started.sh)。参数：`--dry-run`、`--skip-omo`、`--target DIR`。
+想先看脚本再跑也行：[`get-started.sh`](get-started.sh)。参数：`--dry-run`、`--skip-omo`、`--shared-wiki`、`--target DIR`。
 
 ## 方案结构
 
 ```text
-~/.agents/skills/            # 共享 skill 目录 — opencode、pi、omp 都读它
-├── wiki*                    #   21 个 wiki skills（Obsidian vault 工作流）
-├── humanizer / humanizer-zh #   写作 skills
+~/.agents/
+├── profiles.yaml            # agentctl — 不含密钥
+├── skills/                  # common 包
+│   └── humanizer / humanizer-zh
+└── profiles/wiki/skills/    # wiki-*（按需：agentctl --profile wiki）
 ~/.config/opencode/
 ├── commands/  agents/       #   slash commands + persona（command kit）
 ├── .scripts/venv-manager.sh #   按 skill 的 Python 隔离（skill runtime）
-└── opencode*.json           #   你的 profiles：clean / omo / super / vanilla
+└── opencode*.json           #   你的插件 profiles：clean / omo / super / vanilla
 ```
 
 工具：**opencode**（主编码运行时，profile 驱动）、**pi**（轻量 agent）、**omp**（带 memory 的 harness，用于笔记/wiki/知识工作）、**oh-my-openagents**（编排 + 模型路由）。场景映射见 [tool-layering.md](https://github.com/openrafa/opencode-methodology/blob/main/docs/tool-layering.zh-CN.md)。
@@ -30,10 +32,10 @@ bash <(curl -fsSL https://raw.githubusercontent.com/openrafa/RAFA/main/get-start
 
 | 本地目录 | GitHub Remote | 角色 | 安装位置 |
 | --- | --- | --- | --- |
-| `opencode-methodology/` | [openrafa/opencode-methodology](https://github.com/openrafa/opencode-methodology) | 主文档 + 从零安装 | 仅文档 |
+| `opencode-methodology/` | [openrafa/opencode-methodology](https://github.com/openrafa/opencode-methodology) | 主文档 + `agentctl` | `~/.local/bin/agentctl`、`~/.agents/profiles.yaml` |
 | `opencode-command-kit/` | [openrafa/opencode-command-kit](https://github.com/openrafa/opencode-command-kit) | Commands + `/get-started`，**改编自** [opencode-power-pack](https://github.com/waybarrios/opencode-power-pack) | `~/.config/opencode/` |
 | `opencode-skill-runtime/` | [openrafa/opencode-skill-runtime](https://github.com/openrafa/opencode-skill-runtime) | Python 隔离 | `~/.config/opencode/.scripts/` |
-| `opencode-wiki-skills/` | [openrafa/opencode-obsidian-wiki](https://github.com/openrafa/opencode-obsidian-wiki) | Wiki skills，**fork 自** [AgriciDaniel/claude-obsidian](https://github.com/AgriciDaniel/claude-obsidian)；借用 [Karpathy llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) + [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) 思路 | `~/.agents/skills/` |
+| `opencode-wiki-skills/` | [openrafa/opencode-obsidian-wiki](https://github.com/openrafa/opencode-obsidian-wiki) | Wiki skills，**fork 自** [AgriciDaniel/claude-obsidian](https://github.com/AgriciDaniel/claude-obsidian)；借用 [Karpathy llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) + [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) 思路 | `~/.agents/profiles/wiki/skills/` |
 | `opencode-writing-skills/` | [openrafa/opencode-writing-skills](https://github.com/openrafa/opencode-writing-skills) | 写作 skills，**vendored from** [blader/humanizer](https://github.com/blader/humanizer) + [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) | `~/.agents/skills/` |
 
 编排依赖（装上游，不在本工作区 vendored）：[code-yeongyu/oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent)。

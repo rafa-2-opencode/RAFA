@@ -2,26 +2,30 @@
 # get-started.sh — one-shot bootstrap for the RAFA agent stack.
 #
 #   bash <(curl -fsSL https://raw.githubusercontent.com/openrafa/RAFA/main/get-started.sh)
-#   bash get-started.sh --dry-run        # preview without writing
-#   bash get-started.sh --skip-omo       # skip oh-my-openagent install
-#   bash get-started.sh --target DIR     # clone repos into DIR (default ~/src/openrafa)
+#   bash get-started.sh --dry-run         # preview without writing
+#   bash get-started.sh --skip-omo        # skip oh-my-openagent install
+#   bash get-started.sh --shared-wiki     # install wiki skills into ~/.agents/skills (always-on)
+#   bash get-started.sh --target DIR      # clone repos into DIR (default ~/src/openrafa)
 #
 # What it does:
 #   1. clones / updates the five openrafa repos into $TARGET
 #   2. command kit      -> ~/.config/opencode/{commands,agents}
-#   3. wiki skills      -> ~/.agents/skills/   (shared by opencode, pi, omp)
-#   4. writing skills   -> ~/.agents/skills/
+#   3. writing skills   -> ~/.agents/skills/          (always-on / common pack)
+#   4. wiki skills      -> ~/.agents/profiles/wiki/skills  (opt-in profile; see --shared-wiki)
 #   5. skill runtime    -> ~/.config/opencode/.scripts/venv-manager.sh
-#   6. OMOS (optional)  -> bunx oh-my-openagent install
-#   7. prints a verification checklist
+#   6. agentctl         -> ~/.agents/profiles.yaml + ~/.local/bin/agentctl
+#   7. OMOS (optional)  -> bunx oh-my-openagent install
+#   8. prints a verification checklist
 #
 # Idempotent: safe to re-run; existing clones update in place, skill installs merge.
+# Does not write provider keys, vault paths, or live MCP secrets.
 
 set -euo pipefail
 
 TARGET="${TARGET:-$HOME/src/openrafa}"
 SKIP_OMO=0
 DRY_RUN=0
+SHARED_WIKI=0
 OMOS_CMD="${OMOS_CMD:-bunx oh-my-openagent install}"
 
 while [[ $# -gt 0 ]]; do
@@ -34,12 +38,16 @@ while [[ $# -gt 0 ]]; do
       SKIP_OMO=1
       shift
       ;;
+    --shared-wiki)
+      SHARED_WIKI=1
+      shift
+      ;;
     --dry-run)
       DRY_RUN=1
       shift
       ;;
     -h|--help)
-      sed -n '2,16p' "${BASH_SOURCE[0]}"
+      sed -n '2,20p' "${BASH_SOURCE[0]}"
       exit 0
       ;;
     *)
@@ -92,13 +100,18 @@ run_install() { # repo_dir script args...
 log "Installing command kit -> ~/.config/opencode/"
 run_install opencode-command-kit scripts/install.sh
 
-# ─── 3. wiki skills ──────────────────────────────────────────────────────────
-log "Installing wiki skills -> ~/.agents/skills/ (shared by every agent)"
-run_install opencode-obsidian-wiki scripts/install.sh
-
-# ─── 4. writing skills ───────────────────────────────────────────────────────
-log "Installing writing skills -> ~/.agents/skills/"
+# ─── 3. writing skills (common pack) ─────────────────────────────────────────
+log "Installing writing skills -> ~/.agents/skills/ (common pack)"
 run_install opencode-writing-skills scripts/install.sh
+
+# ─── 4. wiki skills (profile by default) ─────────────────────────────────────
+if [[ "$SHARED_WIKI" -eq 1 ]]; then
+  log "Installing wiki skills -> ~/.agents/skills/ (--shared-wiki, always-on)"
+  run_install opencode-obsidian-wiki scripts/install.sh
+else
+  log "Installing wiki skills -> ~/.agents/profiles/wiki/skills (opt-in profile)"
+  run_install opencode-obsidian-wiki scripts/install.sh --profile wiki
+fi
 
 # ─── 5. skill runtime ────────────────────────────────────────────────────────
 log "Installing skill runtime -> ~/.config/opencode/.scripts/venv-manager.sh"
@@ -111,7 +124,20 @@ else
 fi
 ok "venv-manager.sh in place"
 
-# ─── 6. OMOS (optional) ──────────────────────────────────────────────────────
+# ─── 6. agentctl ─────────────────────────────────────────────────────────────
+log "Installing agentctl (profile launcher) + ~/.agents/profiles.yaml"
+AGENTCTL="$TARGET/opencode-methodology/bin/agentctl"
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  echo "  would run: python3 $AGENTCTL install --runtime-stubs"
+else
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "  python3 not found — copy bin/agentctl onto PATH yourself (https://www.python.org/)"
+  else
+    python3 "$AGENTCTL" install --runtime-stubs || echo "  agentctl install failed; run it from opencode-methodology/bin/agentctl"
+  fi
+fi
+
+# ─── 7. OMOS (optional) ──────────────────────────────────────────────────────
 if [[ "$SKIP_OMO" -eq 0 ]]; then
   log "Installing OMOS / oh-my-openagent (skip with --skip-omo)"
   if [[ "$DRY_RUN" -eq 1 ]]; then
@@ -127,27 +153,34 @@ else
   echo "  OMOS skipped (--skip-omo)"
 fi
 
-# ─── 7. verification ─────────────────────────────────────────────────────────
+# ─── 8. verification ─────────────────────────────────────────────────────────
 log "Verification checklist"
 check() { # desc path
   if [[ -e "$2" ]]; then ok "$1: $2"; else echo "  MISSING  $1: $2"; fi
 }
-check "commands"       "$HOME/.config/opencode/commands/code-review.md"
+check "commands"        "$HOME/.config/opencode/commands/code-review.md"
 check "get-started cmd" "$HOME/.config/opencode/commands/get-started.md"
-check "wiki skills"    "$HOME/.agents/skills/wiki/SKILL.md"
-check "wiki-anki"      "$HOME/.agents/skills/wiki-anki/SKILL.md"
-check "humanizer"      "$HOME/.agents/skills/humanizer/SKILL.md"
-check "humanizer-zh"   "$HOME/.agents/skills/humanizer-zh/SKILL.md"
-check "skill runtime"  "$HOME/.config/opencode/.scripts/venv-manager.sh"
+check "humanizer"       "$HOME/.agents/skills/humanizer/SKILL.md"
+check "humanizer-zh"    "$HOME/.agents/skills/humanizer-zh/SKILL.md"
+if [[ "$SHARED_WIKI" -eq 1 ]]; then
+  check "wiki skills (shared)" "$HOME/.agents/skills/wiki/SKILL.md"
+else
+  check "wiki skills (profile)" "$HOME/.agents/profiles/wiki/skills/wiki/SKILL.md"
+fi
+check "skill runtime"   "$HOME/.config/opencode/.scripts/venv-manager.sh"
+check "profiles.yaml"   "$HOME/.agents/profiles.yaml"
 
 log "Next steps"
 cat <<'EOF'
-  1. Providers/models — add YOUR providers to ~/.config/opencode/opencode.json[c].
-     Model routing presets (omo.jsonc.<tag>) are personal; see
-     opencode-methodology/docs/tool-layering.md for the pattern.
-  2. Project rules — create repo-root AGENTS.md (the only canonical rules file);
+  1. PATH — ensure ~/.local/bin is on PATH so `agentctl` resolves.
+  2. Providers/models — add YOUR providers to ~/.config/opencode/opencode.json[c].
+     Keep API keys out of git. MCP secrets stay in the environment
+     (OBSIDIAN_API_KEY, …), never in profiles.yaml.
+  3. Wiki profile — `agentctl --profile wiki opencode` or `omp --profile wiki`.
+     Docs: opencode-methodology/docs/skill-profiles.md
+  4. Project rules — create repo-root AGENTS.md (the only canonical rules file);
      point the Agent at your vault path there if you use wiki skills.
-  3. Smoke test — opencode: /get-started, /code-review; wiki: wiki-query on a
+  5. Smoke test — opencode: /get-started, /code-review; wiki: wiki-query on a
      non-sensitive vault; writing: humanize a short draft.
-  4. Docs — read ~/src/openrafa/opencode-methodology/README.md (bilingual).
+  6. Docs — read ~/src/openrafa/opencode-methodology/README.md (bilingual).
 EOF
