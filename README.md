@@ -43,8 +43,15 @@ Orchestration dependency (install upstream, not vendored here): [code-yeongyu/oh
 ## Getting started
 
 1. Run the one-liner above (or [install from scratch](https://github.com/openrafa/opencode-methodology/blob/main/docs/install-from-scratch.md)).
-2. Read [tool layering](https://github.com/openrafa/opencode-methodology/blob/main/docs/tool-layering.md) to map tools to scenarios.
-3. Keep live credentials, provider routing, and vault paths in your private config only.
+2. Alternative for skills only — install any bundle into 74+ agent runtimes via the skills CLI:
+
+```bash
+npx skills add openrafa/opencode-writing-skills          # humanizer pack
+npx skills add openrafa/opencode-obsidian-wiki --skill wiki --skill wiki-ingest   # pick wiki skills à la carte
+```
+
+3. Read [tool layering](https://github.com/openrafa/opencode-methodology/blob/main/docs/tool-layering.md) to map tools to scenarios.
+4. Keep live credentials, provider routing, and vault paths in your private config only.
 
 Each subfolder has bilingual READMEs (`README.md` ↔ `README.zh-CN.md`).
 

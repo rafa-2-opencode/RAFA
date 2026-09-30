@@ -43,8 +43,15 @@ bash <(curl -fsSL https://raw.githubusercontent.com/openrafa/RAFA/main/get-start
 ## 快速开始
 
 1. 跑上面的一行命令（或走[从零安装](https://github.com/openrafa/opencode-methodology/blob/main/docs/install-from-scratch.zh-CN.md)）。
-2. 读[工具分层](https://github.com/openrafa/opencode-methodology/blob/main/docs/tool-layering.zh-CN.md)，把工具映射到场景。
-3. Live 凭证、provider 路由、vault 路径只留在你的私有配置里。
+2. 只装 skills 的替代方案 — 通过 skills CLI 把任一 skill 包安装到 74+ agent 运行时：
+
+```bash
+npx skills add openrafa/opencode-writing-skills          # humanizer 包
+npx skills add openrafa/opencode-obsidian-wiki --skill wiki --skill wiki-ingest   # wiki skills 按需挑选
+```
+
+3. 读[工具分层](https://github.com/openrafa/opencode-methodology/blob/main/docs/tool-layering.zh-CN.md)，把工具映射到场景。
+4. Live 凭证、provider 路由、vault 路径只留在你的私有配置里。
 
 每个子目录都有双语 README（`README.md` ↔ `README.zh-CN.md`）。
 
